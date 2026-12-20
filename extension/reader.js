@@ -122,7 +122,13 @@
       if (!copy || copy.localName !== plan.tag || (!flow.trim(copy.textContent) && !copy.querySelector('img[src]')) ||
           (plan.linked && !flow.anchorFor(copy))) continue;
       keys.add(key);
-      items.push(copy);
+      const rows = [copy];
+      for (const part of flow.parts(node).slice(1)) {
+        const detail = doc.createDocumentFragment();
+        copyContent(part, detail, base, tree);
+        if (detail.firstElementChild?.localName === 'tr') rows.push(detail.firstElementChild);
+      }
+      items.push(rows);
     }
     if (!items.length) return null;
     const next = flow.findNext(doc, target, base);

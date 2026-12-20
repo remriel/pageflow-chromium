@@ -64,6 +64,8 @@ const cases = [
   ['unrelated show more controls', '<button type="button">Show more information</button><button aria-controls="bio">Show more</button>'],
   ['protected checkout route', link(4), '/checkout?page=3'],
   ['search parameters without a page signal', '<a href="?tag=green">Next</a>', '/list'],
+  ['a pager changing only the filter', '<nav class="pager"><a href="?color=blue">Next</a></nav>', '/list'],
+  ['stale head link with a visibly disabled next', '<nav class="pager"><span aria-disabled="true">Next</span></nav>', '/list?page=3', '<link rel="next" href="?page=4">'],
   ['a last page with stale rel next pointing back', '', '/list?page=3', '<link rel="next" href="?page=2">']
 ];
 for (const [title,...args] of cases) test('no changes or extra requests on ' + title, () => unchanged(...args));

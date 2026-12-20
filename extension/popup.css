@@ -6,7 +6,7 @@ header,footer,.row,.overline,.actions { display:flex; align-items:center; }
 header { padding:15px 17px; gap:8px; border-bottom:2px solid; }
 h1,h2,p { margin:0; }
 h1 { font:italic 900 28px/1 "Arial Black","Segoe UI",Arial,sans-serif; letter-spacing:-1.7px; }
-.master { margin-left:auto; }
+.master { margin-left:auto; font-size:12px; font-weight:600; cursor:pointer; }
 main { padding:16px 17px 17px; }
 .panel { padding:15px 16px 17px; background:#ebe7fa; border:2px solid; border-radius:10px; box-shadow:3px 3px var(--ink); }
 .panel[data-tone="go"] { background:var(--acid); }
@@ -34,6 +34,8 @@ input:checked + span::after { transform:translateX(18px); }
 input:disabled + span { opacity:0.48; }
 input:disabled { cursor:default; }
 .actions { gap:9px; margin-top:2px; }
+.actions:has(#primary[hidden]):has(#restore[hidden]) { display:none; }
+#primary[hidden] + #restore { flex:1; }
 button { border-radius:7px; border:2px solid var(--ink); font:700 14px/1.2 "Segoe UI",Arial,sans-serif; min-height:42px; padding:9px 16px; background:var(--paper); color:var(--ink); cursor:pointer; }
 #primary { flex:1; background:var(--ink); color:var(--paper); }
 button:hover:not(:disabled),#primary:hover:not(:disabled) { background:var(--violet); color:var(--ink); }

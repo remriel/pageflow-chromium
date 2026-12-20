@@ -11,7 +11,8 @@
   <header>
     <img src="icons/48.png" width="38" height="38" alt="">
     <h1>Pageflow</h1>
-    <label class="switch master"><input type="checkbox" role="switch" id="enabled" aria-label="Enable Pageflow on all sites" disabled><span></span></label>
+    <label for="enabled" class="master">All sites</label>
+    <label class="switch" title="Turn Pageflow on or off for all sites"><input type="checkbox" role="switch" id="enabled" aria-label="Enable Pageflow on all sites" disabled><span></span></label>
   </header>
   <main>
     <section class="panel" id="panel" data-tone="quiet" role="status" aria-live="polite">
@@ -36,7 +37,7 @@
     <p id="feedback" role="alert" hidden></p>
   </main>
   <footer>
-    <span>Automatic scrolling</span>
+    <span>Infinite scroll</span>
     <span class="stamp" aria-hidden="true"></span>
     <span id="version"></span>
   </footer>

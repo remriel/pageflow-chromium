@@ -8,8 +8,20 @@
   const articleTypes = /^(?:article|tr|li)$/;
   const safeItem = 'article,li,tr,div,section,a,figure,blockquote,[role=listitem],[role=article]';
   const anchorFor = flow.anchorFor = el =>
-    (el.matches('a[href]') ? el : el.querySelector('h1 a[href],h2 a[href],h3 a[href],h4 a[href],[itemprop=url][href],a[rel=bookmark][href]') ||
+    (el.matches('a[href]') ? el : el.querySelector('h1 a[href],h2 a[href],h3 a[href],h4 a[href],.titleline a[href],[itemprop=url][href],a[rel=bookmark][href]') ||
       el.querySelector('a[href]:not([href^="#"])'));
+  // A discussion table can put the title, details and spacing on separate rows.
+  flow.parts = el => {
+    const rows = [el];
+    if (el.localName !== 'tr') return rows;
+    const detail = el.nextElementSibling;
+    if (detail?.matches('tr') && detail.querySelector(':scope > td.subtext,:scope > td.details') &&
+        !detail.querySelector('a[rel~=next i],form,button')) {
+      rows.push(detail);
+      if (detail.nextElementSibling?.matches('tr.spacer:empty')) rows.push(detail.nextElementSibling);
+    }
+    return rows;
+  };
   const commonClasses = nodes => [...nodes[0].classList].filter(token =>
     token.length < 70 && !/^(?:active|current|odd|even|last|first|selected|is-\w+|js-\w+)$/.test(token) &&
     nodes.every(el => el.classList.contains(token)));
@@ -49,7 +61,8 @@
     if (parents.length > 16000) return null;
     for (const parent of parents) {
       if (parent.children.length < 2 || parent.children.length > 2500 || parent.closest(excluded) ||
-          next.box?.contains(parent) || parent.closest('article,li,td,[role=listitem]') ||
+          next.box?.contains(parent) || parent.closest('article,li,[role=listitem]') ||
+          (parent.localName !== 'tbody' && parent.closest('td')) ||
           noise.test(flow.tags(parent)) || flow.exclude(parent)) continue;
       const groups = new Map();
       for (const item of parent.children) {
@@ -67,7 +80,8 @@
           if (!/^(?:odd|even|first|last|active|current|selected)$/.test(cls)) freq.set(cls, (freq.get(cls) || 0) + 1);
         }
         const best = [...freq.entries()].sort((a,b) => b[1] - a[1])[0];
-        if (best && best[1] >= 2 && best[1] >= raw.length * 0.55) nodes = raw.filter(el => el.classList.contains(best[0]));
+        if (best && best[1] >= 2 && best[1] >= raw.length * (tag === 'tr' ? 0.45 : 0.55))
+          nodes = raw.filter(el => el.classList.contains(best[0]));
         const common = commonClasses(nodes);
         const sample = nodes.slice(0, 10);
         const linked = sample.filter(el => anchorFor(el)).length >= sample.length * 0.65;
@@ -96,7 +110,8 @@
     plan.path = identity(plan.parent);
     plan.id = plan.parent.id;
     plan.parentClasses = [...plan.parent.classList];
-    plan.last = plan.nodes.at(-1);
+    plan.edge = plan.nodes.at(-1);
+    plan.last = flow.parts(plan.edge).at(-1);
     return plan;
   };
 
@@ -131,8 +146,10 @@
 
   flow.key = (el, base) => {
     const a = anchorFor(el);
+    const bodyText = flow.trim(el.querySelector('[itemprop=text],blockquote')?.textContent);
+    if (bodyText && (bodyText.length > 20 || !a)) return 'text:' + bodyText.slice(0, 1024);
     const raw = a?.getAttribute('href')?.trim();
-    if (raw && !raw.startsWith('#')) {
+    if (raw && !raw.startsWith('#') && !a.matches('[rel=author],[href*="/author/"],[href*="/tag/"]')) {
       try {
         const url = new URL(raw, base);
         if (/^https?:$/.test(url.protocol)) return 'a:' + flow.canonical(url);

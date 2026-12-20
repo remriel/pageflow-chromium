@@ -14,4 +14,6 @@ Build a Chromium Manifest V3 extension with a local popup. Use the site's own li
 
 2026-12-19 Pacific. The user added two explicit constraints. Pages without a next page must remain unchanged. Install in Edge after verification.
 
-The first implementation on feature/automatic-pagination uses an isolated top-level content script. It waits for scrolling, restricts requests to same-origin links and checks a matching list. It never submits forms. JavaScript load buttons require a site opt-in. Extend the Chromium suite beyond the initial smoke and no-change checks, then package and install.
+Version 1.0.0 uses an isolated top-level content script. It waits for scrolling, restricts requests to same-origin links and checks a matching list. It never submits forms. JavaScript load buttons require a site opt-in. It keeps the original pager and does not change the address bar. Static copies omit interactive scripts, forms and embedded frames. The public examples exposed repeated authors, catalogue paths and multi-row tables. The reader handles all three.
+
+The extension lives in extension/. The offline browser tests live in tests/. Use the README for testing, packaging and installation. The ZIP was extracted and the resulting files passed 84 checks in Chromium. Verify installation separately in Edge.

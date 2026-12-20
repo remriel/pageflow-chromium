@@ -34,6 +34,7 @@ function paint(s) {
   $('restore').hidden = !s.added;
   $('restore').disabled = s.busy;
   $('primary').hidden = ['end','off','permission','stopped'].includes(s.state);
+  $('restore').textContent = $('primary').hidden ? 'Restore original results' : 'Undo';
   $('primary').disabled = !!s.busy;
   action = s.canLoad ? 'load' : s.paused ? 'resume' : 'rescan';
   $('primary').textContent = s.busy ? 'Loading…' : s.canLoad ?

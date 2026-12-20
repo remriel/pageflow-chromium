@@ -8,15 +8,15 @@
   let enabled = true, siteEnabled = true, allowButtons = false, paused = false, ready = false;
   let route = location.href, state = 'idle', pages = 0, nativePages = 0;
   let plan = null, original = null, next = null, pending = null;
-  let added = [], known = new Set(), visited = new Set();
-  let timer = 0, viewport = null, previousY = 0, lastLoad = 0, scheduled = 0;
+  let added = [], count = 0, known = new Set(), visited = new Set();
+  let timer = 0, viewport = null, previousY = 0, lastLoad = 0, scheduled = 0, deferred = 0;
   const active = () => ready && enabled && siteEnabled && !paused;
   const time = () => performance.now();
 
   function stateForPopup() {
     return {hostname: location.hostname, enabled, siteEnabled, allowButtons, paused, pages, nativePages,
       state: !enabled || !siteEnabled ? 'off' : paused ? 'restored' : state,
-      buttons: original?.type === 'button', added: added.length, busy: !!pending,
+      buttons: original?.type === 'button', added: count, busy: !!pending,
       canLoad: !!(active() && next && !pending && (next.type === 'link' || allowButtons) &&
         (state === 'ready' || state === 'error'))};
   }
@@ -26,6 +26,8 @@
     viewport?.removeEventListener('wheel', shortWheel);
     document.removeEventListener('keydown', shortKey);
     cancelAnimationFrame(scheduled);
+    clearTimeout(deferred);
+    deferred = 0;
     scheduled = 0;
     viewport = null;
   }
@@ -42,7 +44,7 @@
     abort();
     for (const el of added) if (el.parentElement === plan?.parent && flow.owned.has(el)) el.remove();
     plan = original = next = null;
-    pages = nativePages = lastLoad = 0;
+    pages = nativePages = lastLoad = count = 0;
     added = [];
     known = new Set();
     visited = new Set();
@@ -140,10 +142,14 @@
   }
   function nearEnd() {
     scheduled = 0;
-    if (!viewport || !active() || !next || pending || document.hidden ||
-        (lastLoad && time() - lastLoad < 450)) return;
+    if (!viewport || !active() || !next || pending || document.hidden) return;
+    const pause = 450 - (time() - lastLoad);
+    if (lastLoad && pause > 0) {
+      if (!deferred) deferred = setTimeout(() => { deferred = 0; nearEnd(); }, Math.ceil(pause));
+      return;
+    }
     const edge = viewport === window ? innerHeight : Math.min(innerHeight, viewport.getBoundingClientRect().bottom);
-    const rect = plan.last.getBoundingClientRect();
+    const rect = plan.edge.getBoundingClientRect();
     if (rect.bottom <= edge + Math.min(650, innerHeight * 0.8) && rect.bottom > -innerHeight &&
         rect.right > 0 && rect.left < innerWidth) void load();
   }
@@ -198,19 +204,19 @@
       if (visited.has(key)) { next = null; state = 'end'; return; }
       const result = await flow.read(target, plan, known, request.signal);
       if (pending !== request || !active() || request.signal.aborted) return;
-      if (!initialStillHere() || document.hidden) {
-        if (!initialStillHere()) reset();
-        else state = 'ready';
-        return;
-      }
+      if (!initialStillHere()) { reset(); return; }
+      if (document.hidden) { state = 'ready'; return; }
       visited.add(key);
       if (!result) { state = 'stopped'; next = null; return; }
       const batch = document.createDocumentFragment();
-      const items = result.items.map(el => document.importNode(el, true));
+      const groups = result.items.map(group => group.map(el => document.importNode(el, true)));
+      const items = groups.flat();
       for (const el of items) { flow.owned.add(el); batch.append(el); }
       // This is the only insertion. All original nodes, attributes and handlers stay intact.
       plan.last.after(batch);
       plan.last = items.at(-1);
+      plan.edge = groups.at(-1)[0];
+      count += groups.length;
       added.push(...items);
       for (const id of result.keys) known.add(id);
       pages++;
@@ -237,7 +243,8 @@
     if (route !== location.href) return routeChanged();
     if (plan) {
       if (!plan.parent.isConnected || !original.el.isConnected || !plan.last.isConnected ||
-          changes.some(c => c.target === original.el || c.target === plan.parent ||
+          changes.some(c => c.target === original.el || (c.target === plan.parent &&
+              (!c.addedNodes.length || ![...c.addedNodes].every(el => flow.owned.has(el)))) ||
             c.target === plan.nodes[0] || c.target === plan.nodes.at(-1))) later(300);
       return;
     }

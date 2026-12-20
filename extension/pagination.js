@@ -60,7 +60,7 @@
     return null;
   };
   function numericPage(s) {
-    const match = /^(?:page\s*)?(\d{1,7})$/i.exec(trim(s));
+    const match = /^(?:page\s*)?(\d{1,7})(?:\s+(?:of|\/)\s+\d+)?$/i.exec(trim(s));
     return match ? Number(match[1]) : null;
   }
   function currentNumber(box) {
@@ -98,6 +98,9 @@
     const pa = pathInfo(from.pathname), pb = pathInfo(to.pathname);
     if (pb && (pb.prefix === a || pb.prefix === pa?.prefix))
       return pb.n === (pa?.prefix === pb.prefix ? pa.n : marker ?? 1) + 1 ? 3 : -1;
+    // Some catalogues serve page one at the site root and link into a subdirectory.
+    if (pb && marker !== null && /^.*\/page[-_]?\d+(?:\.html?|\/)?$/i.test(to.pathname))
+      return pb.n === marker + 1 ? 3 : -1;
     if (a === '' && /^\/(?:news|index(?:\.html?)?)$/.test(b)) {
       const value = to.searchParams.get('p') || to.searchParams.get('page');
       if (value === '2') return 3;
@@ -148,8 +151,7 @@
     const step = progression(from, url, marker);
     if (step < 0) return null;
     if (num !== null && !(box && (marker !== null ? num === marker + 1 : step === 3 && num > 1))) return null;
-    if (!step && !box) return null;
-    if (!step && (url.pathname !== from.pathname || !box || (!rel && !next && num === null))) return null;
+    if (!step && !(box && num !== null && marker !== null && url.pathname === from.pathname)) return null;
     if (num === null && !rel && !next && !extra && !(step && (more || (box && (glyph || marked))))) return null;
     if (labels.some(s => /\b(?:article|product|story|chapter|slide|image|photo|video|month|week|day|lesson|episode|step|item|track|song|event|project|section)\b/i.test(s))) return null;
     if (el.closest('article,li,tr') && !box && !rel && !more) return null;
@@ -173,6 +175,13 @@
     choices.sort((a,b) => b.score - a.score);
     if (!choices.length) return null;
     const first = choices[0];
+    // A disabled forward control is stronger evidence than stale head metadata.
+    if (first.el.localName === 'link') {
+      for (const el of root.querySelectorAll('[disabled],[aria-disabled=true i],.disabled,.is-disabled')) {
+        if (!pager(el) || !visible(el)) continue;
+        if (label(el).some(s => nextText.test(s.replace(edgeMarks,'').trim()) || arrow.test(s))) return null;
+      }
+    }
     if (choices.some(c => c !== first && c.type === first.type &&
         (first.type === 'button' || (c.url !== first.url && c.score >= first.score - 10)))) return null;
     return first;
