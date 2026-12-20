@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pageflow</title>
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <header>
+    <img src="icons/48.png" width="38" height="38" alt="">
+    <h1>Pageflow</h1>
+    <label class="switch master"><input type="checkbox" role="switch" id="enabled" aria-label="Enable Pageflow on all sites" disabled><span></span></label>
+  </header>
+  <main>
+    <section class="panel" id="panel" data-tone="quiet" role="status" aria-live="polite">
+      <div class="overline"><span class="signal"></span><span id="mode">Checking this tab</span><span id="count"></span></div>
+      <h2 id="headline">Looking for pages</h2>
+      <p id="detail">Checking for a next link and matching results.</p>
+    </section>
+    <div id="local" hidden>
+      <label class="row">
+        <span><b>Run on this site</b><small id="host"></small></span>
+        <span class="switch"><input type="checkbox" role="switch" id="site"><span></span></span>
+      </label>
+      <label class="row" id="button-row" hidden>
+        <span><b>Allow “Load more”</b><small>Let Pageflow press this site's results button as you scroll.</small></span>
+        <span class="switch"><input type="checkbox" role="switch" id="buttons"><span></span></span>
+      </label>
+      <div class="actions">
+        <button id="primary" type="button">Check again</button>
+        <button id="restore" type="button" hidden title="Remove results added by Pageflow and pause this tab">Undo</button>
+      </div>
+    </div>
+    <p id="feedback" role="alert" hidden></p>
+  </main>
+  <footer>
+    <span>Automatic scrolling</span>
+    <span class="stamp" aria-hidden="true"></span>
+    <span id="version"></span>
+  </footer>
+</body>
+</html>

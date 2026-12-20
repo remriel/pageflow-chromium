@@ -1,0 +1,16 @@
+{
+  "name": "pageflow-chromium",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatic pagination for Chromium",
+  "type": "module",
+  "scripts": {
+    "test": "node --test --test-concurrency=1 tests/*.test.mjs",
+    "icons": "node scripts/icons.mjs",
+    "package": "node scripts/package.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  },
+  "engines": { "node": ">=22" }
+}

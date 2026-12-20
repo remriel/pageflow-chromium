@@ -13,7 +13,8 @@
 ## Milestones
 
 - 2026-12-19 PT · Codex · Initial request for automatic infinite scrolling. Created the empty private repository with main as its default branch. No release or installation yet.
+- 2026-12-19 PT · Codex · Branch feature/automatic-pagination based on c9a8ef5. Built the reader, detector and popup. Chromium 151 passed a real extension scroll, stop and Undo test and 30 no-action cases. Requested Edge installation and full regression checks are pending.
 
 ## Next
 
-Implement detection, safe import and scrolling. Exercise the popup and complete the release checks.
+Check multiple page formats, dynamic pages, error handling and settings. Package and install the verified release in Edge.

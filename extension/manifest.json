@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "Pageflow — Infinite Scroll",
+  "short_name": "Pageflow",
+  "version": "1.0.0",
+  "description": "Continue through paginated results as you scroll. Keep the original page controls and pause on any site.",
+  "permissions": ["storage"],
+  "icons": {
+    "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png"
+  },
+  "action": {
+    "default_title": "Pageflow",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/16.png", "32": "icons/32.png", "48": "icons/48.png", "128": "icons/128.png"
+    }
+  },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "js": ["pagination.js", "lists.js", "reader.js", "content.js"],
+    "run_at": "document_idle",
+    "all_frames": false
+  }]
+}
