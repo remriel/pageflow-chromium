@@ -92,4 +92,4 @@ The offline tests launch separate temporary Chromium profiles against loopback f
 
 Found a page that does not work as expected? [Open an issue](https://github.com/remriel/pageflow-chromium/issues/new) with the public URL, browser version, expected result, and actual result. Do not include credentials, private page contents, or personal data. A star helps other people discover Pageflow.
 
-No open-source license has been selected; public visibility does not by itself grant reuse or redistribution rights.
+Released under the [MIT License](LICENSE).
