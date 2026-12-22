@@ -1,6 +1,40 @@
-# Pageflow
+<p align="center">
+  <img src="assets/mark.svg" width="96" height="96" alt="Pageflow logo">
+</p>
 
-Pageflow adds the next group of results to the current page as you scroll. It runs in a top-level Chromium tab. It leaves the site's navigation in place. When it cannot identify a next page and a matching list, it adds nothing.
+<h1 align="center">Pageflow</h1>
+<p align="center"><strong>Keep scrolling. Skip the Next button.</strong></p>
+<p align="center">Automatic pagination for Chrome, Edge, and other compatible Chromium browsers.</p>
+
+<p align="center">
+  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-a799ff">
+  <img alt="Manifest V3" src="https://img.shields.io/badge/Chromium-Manifest%20V3-211a32">
+  <img alt="No runtime dependencies" src="https://img.shields.io/badge/runtime%20dependencies-0-d2ff57">
+</p>
+
+## Browse without breaking your flow
+
+Pageflow turns compatible paginated result lists, catalogs, and tables into continuous scrolling. It detects the site's real next-page link, fetches the next batch when you scroll down, and appends matching results to the current page.
+
+- **Automatic pagination:** keep reading without repeatedly clicking Next.
+- **Original navigation stays intact:** your address bar and the site's pager stay in place.
+- **You're in control:** pause globally or by site, load manually, or undo Pageflow's appended items.
+- **Conservative by design:** no invented page URLs, no form submissions, and no changes when a suitable next page cannot be identified.
+- **Local-first:** no analytics, account, background server, or runtime dependencies.
+
+| Before | With Pageflow |
+| --- | --- |
+| Scroll → click Next → wait → repeat | Scroll → next results appear below |
+| Navigate between result pages | Keep the original page and its controls |
+| Restart the reading flow | Continue through matching results |
+
+### Try it on real websites
+
+Version 1.0.0 was previously verified with [Books to Scrape](https://books.toscrape.com/) (20 → 40 results), [Quotes to Scrape](https://quotes.toscrape.com/) (10 → 20), and [Hacker News](https://news.ycombinator.com/) (30 → 60). The extracted extension passed 84 Chromium checks on December 19, 2026, including no-change, safety, navigation and control tests. Site layouts may change; universal compatibility is not guaranteed. Edge installation has not been independently verified.
+
+## Quick start
+
+[Download the repository ZIP](https://github.com/remriel/pageflow-chromium/archive/refs/heads/main.zip), extract it, and load the `extension/` directory using the steps below. This is an unpacked developer-mode extension, not a Chrome Web Store or Edge Add-ons listing.
 
 ## Install
 
@@ -53,3 +87,9 @@ npm run package
 The offline tests launch separate temporary Chromium profiles against loopback fixtures. Set `PAGEFLOW_DIR` to test an extracted release. Screenshots go to `output/playwright/`. The ZIP in `dist/` contains only the extension. Run `npm run examples` separately for read-only checks against [Books to Scrape](https://books.toscrape.com/), [Quotes to Scrape](https://quotes.toscrape.com/) and [Hacker News](https://news.ycombinator.com/). The public layouts can change.
 
 [Project state](docs/PROJECT_STATE.md) · [Progress](docs/PROGRESS.md)
+
+## Feedback and contributions
+
+Found a page that does not work as expected? [Open an issue](https://github.com/remriel/pageflow-chromium/issues/new) with the public URL, browser version, expected result, and actual result. Do not include credentials, private page contents, or personal data. A star helps other people discover Pageflow.
+
+No open-source license has been selected; public visibility does not by itself grant reuse or redistribution rights.
