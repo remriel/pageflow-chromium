@@ -1,6 +1,6 @@
 # Pageflow | Progress
 
-[Project state](PROJECT_STATE.md) · [Private repository](https://github.com/remriel/pageflow-chromium)
+[Project state](PROJECT_STATE.md) · [Repository](https://github.com/remriel/pageflow-chromium)
 
 ## Acceptance
 
@@ -21,3 +21,12 @@
 ## Next
 
 Verify the local install in Edge. Desktop control was unavailable at the first attempt. No store release or browser installation is implied by the passing Chromium tests.
+
+## Public launch preparation
+
+- 2026-12-21 PT · ChatGPT · Prepared public-facing README and launch copy on a documentation branch. No extension code changed. Existing December 19 test results are historical; no new browser test run.
+- [ ] Confirm full repository history is safe to disclose.
+- [ ] Change repository visibility and verify it anonymously.
+- [ ] Set repository description and discovery topics.
+- [ ] Decide whether to grant an open-source license.
+- [ ] Publish a versioned extension ZIP if desired.
